@@ -46,8 +46,7 @@ jobs:
             --tokens "$MODEL/tokens.txt" \
             --tokens-type bpe \
             --bpe-model "$MODEL/bpe.model" \
-            --text keywords_raw.txt \
-            --output keywords.txt
+            keywords_raw.txt keywords.txt
 
           mkdir -p app/src/main/assets/kws
           cp "$MODEL/encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx" app/src/main/assets/kws/
