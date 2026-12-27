@@ -38,7 +38,7 @@ jobs:
 
       - name: Generate Hey Jarvis keyword
         run: |
-          python3 -m pip install sherpa-onnx
+          python3 -m pip install sherpa-onnx sentencepiece
           MODEL=sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01
           echo "HEY JARVIS" > keywords_raw.txt
 
