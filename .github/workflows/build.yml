@@ -1,3 +1,4 @@
+
 name: Build JARVIS Wake Bridge
 
 on:
@@ -27,6 +28,32 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
+      - name: Download English wake word model
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bzip2
+          wget https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2
+          tar -xjf sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2
+
+      - name: Generate Hey Jarvis keyword
+        run: |
+          python3 -m pip install sherpa-onnx
+          MODEL=sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01
+          echo "HEY JARVIS" > keywords_raw.txt
+          sherpa-onnx-cli text2token \
+            --tokens "$MODEL/tokens.txt" \
+            --tokens-type bpe \
+            --bpe-model "$MODEL/bpe.model" \
+            keywords_raw.txt keywords.txt
+
+          mkdir -p app/src/main/assets/kws
+          cp "$MODEL/encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx" app/src/main/assets/kws/
+          cp "$MODEL/decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx" app/src/main/assets/kws/
+          cp "$MODEL/joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx" app/src/main/assets/kws/
+          cp "$MODEL/tokens.txt" app/src/main/assets/kws/
+          cp "$MODEL/bpe.model" app/src/main/assets/kws/
+          cp keywords.txt app/src/main/assets/kws/
 
       - name: Build APK
         run: gradle :app:assembleDebug
