@@ -41,18 +41,19 @@ jobs:
           python3 -m pip install sherpa-onnx
           MODEL=sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01
           echo "HEY JARVIS" > keywords_raw.txt
+
           sherpa-onnx-cli text2token \
             --tokens "$MODEL/tokens.txt" \
             --tokens-type bpe \
             --bpe-model "$MODEL/bpe.model" \
-            keywords_raw.txt keywords.txt
+            --text keywords_raw.txt \
+            --output keywords.txt
 
           mkdir -p app/src/main/assets/kws
           cp "$MODEL/encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx" app/src/main/assets/kws/
           cp "$MODEL/decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx" app/src/main/assets/kws/
           cp "$MODEL/joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx" app/src/main/assets/kws/
           cp "$MODEL/tokens.txt" app/src/main/assets/kws/
-          cp "$MODEL/bpe.model" app/src/main/assets/kws/
           cp keywords.txt app/src/main/assets/kws/
 
       - name: Build APK
