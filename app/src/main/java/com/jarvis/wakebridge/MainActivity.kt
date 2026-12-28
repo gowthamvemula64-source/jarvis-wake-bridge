@@ -25,7 +25,7 @@ class MainActivity : Activity() {
         }
 
         status = TextView(this).apply {
-            text = "JARVIS is ready."
+            text = "JARVIS TEST BUILD 28"
             textSize = 22f
         }
 
